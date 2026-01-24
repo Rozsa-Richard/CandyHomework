@@ -1,4 +1,6 @@
 ﻿using gyak.Models;
+using System.Net.WebSockets;
+using System.Xml;
 
 namespace gyak.Services
 {
@@ -13,50 +15,128 @@ namespace gyak.Services
         }
         public Sale? AddSale(List<Sale> sales, List<Candy> candies)
         {
-            var id = sales.Max(x => x.Id);
-            Console.Write("Add meg a cukor id-ját: ");
-            var candyId = int.Parse(Console.ReadLine());
-            var candy = candies.SingleOrDefault(x => x.Id == candyId);
-            Console.Write("Add meg a cukor darabszámát: ");
-            var quantity = int.Parse(Console.ReadLine());
+            int cid = 0;
+            Candy candy;
+            while (true)
+            {
+                Console.Write("Add meg a cukor id-ját: ");
+                var check = int.TryParse(Console.ReadLine(), out cid );
+                if (check)
+                {
+                    candy = candies.FirstOrDefault(x => x.Id == cid);
+                    if (candy == null)
+                        Console.WriteLine("Nincs ilyen cukor, próbáld újra!");
+                    else
+                        break;
+                }
+                Console.WriteLine("Számot kell megadni, Próbáld újra!");
+            }
+            int quantity = 0;
+            while (true)
+            {
+                Console.Write("Add meg a cukor darabszámát: ");
+                var rl = Console.ReadLine();
+                var check = int.TryParse(rl, out quantity );
+                if (check)
+                {
+                    if (quantity > 0)
+                        break;
+                    Console.WriteLine("0-nál nagyobbat kell megadni, Próbáld újra!");
+                }
+                else
+                    Console.WriteLine("Számot kell megadni, Próbáld újra!");
+            }
             if (quantity > candy.Stock)
                 return null;
             var sum = candy.Price * quantity;
+            var id = sales.Max(x => x.Id);
             return new Sale
             {
                 Id = id + 1,
-                CandyId = candyId,
+                CandyId = cid,
                 Quantity = quantity,
                 Sum = sum,
             };
         }
         public List<Sale>? UpdateSale(List<Sale> sales, List<Candy> candies)
         {
-            Console.Write("Add meg a frissíteni kívánt eladás id-ját: ");
-            var id = int.Parse(Console.ReadLine());
-            var sale = sales.SingleOrDefault(x => x.Id == id);
-            Console.Write($"Add meg az új cukor id-ját ({sale.CandyId}): ");
-            var candyId = int.Parse(Console.ReadLine());
-            var candy = candies.SingleOrDefault(x => x.Id == candyId);
-            Console.Write($"Add meg a cukor új darabszámát ({sale.Quantity}): ");
-            var quantity = int.Parse(Console.ReadLine());
+            int id = 0;
+            Sale sale;
+            while (true)
+            {
+                Console.Write("Add meg a frissíteni kívánt eladás id-ját: ");
+                var rl = Console.ReadLine();
+                var check = int.TryParse(rl, out id);
+                if (check)
+                {
+                    sale = sales.FirstOrDefault(x => x.Id == id);
+                    if (sale != null)
+                        break;
+                    Console.WriteLine("Nincs ilyen eladás, Próbáld újra!");
+                }
+                else
+                    Console.WriteLine("Számot adj meg, Próbáld újra!");
+            }
+            int cid = 0;
+            Candy candy;
+            while (true)
+            {
+                Console.Write($"Add meg az új cukor id-ját ({sale.CandyId}): ");
+                var rl = Console.ReadLine();
+                var check = int.TryParse(rl, out cid);
+                if (check)
+                {
+                    candy = candies.FirstOrDefault(x => x.Id == id);
+                    if (candy == null)
+                        Console.WriteLine("Nincs ilyen cukor, próbáld újra!");
+                    else
+                        break;
+                }
+                Console.WriteLine("Számot adj meg. Próbáld újra!");
+            }
+            int quantity = 0;
+            while (true)
+            {
+                Console.Write($"Add meg a cukor új darabszámát ({sale.Quantity}): ");
+                var rl = Console.ReadLine();
+                var check = int.TryParse(rl, out quantity);
+                if (check)
+                {
+                    if (quantity > 0)
+                        break;
+                    Console.WriteLine("0-nál nagyobbat kell megadni, Próbáld újra!");
+                }
+                else
+                    Console.WriteLine("Számot kell megadni, Próbáld újra!");
+            }
             if (quantity - sale.Quantity > candy.Stock)
                 return null;
             var sum = candy.Price * quantity;
-            var updated = new Sale { Id = id, CandyId = candyId, Quantity = quantity, Sum = sum };
+            var updated = new Sale { Id = id, CandyId = cid, Quantity = quantity, Sum = sum };
             sales.Remove(sale);
             sales.Add(updated);
             return sales;
         }
         public List<Sale> DeleteSale(List<Sale> sales)
         {
-            Console.Write("Add meg a törölni kívánt eladás id-ját: ");
-            var id = int.Parse(Console.ReadLine());
-            var sale = sales.FirstOrDefault(x => x.Id == id);
-            if (sale != null)
-                sales.Remove(sale);
-            else
-                Console.WriteLine("Nincs ilyen cukor");
+            int id = 0;
+            Sale sale;
+            while (true)
+            {
+                Console.Write("Add meg a törölni kívánt eladás id-ját: ");
+                var rl = Console.ReadLine();
+                var check = int.TryParse(rl, out id);
+                if (check)
+                {
+                    sale = sales.FirstOrDefault(x => x.Id == id);
+                    if (sale != null)
+                        break;
+                    Console.WriteLine("Nincs ilyen eladás, Próbáld újra!");
+                }
+                else
+                    Console.WriteLine("Számot adj meg, Próbáld újra!");
+            }
+            sales.Remove(sale);
             return sales;
         }
     }

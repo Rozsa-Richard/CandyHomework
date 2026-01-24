@@ -9,7 +9,7 @@ namespace gyak.Services
         {
             var soldCandies = sales.GroupBy(s => s.CandyId, s => s.Quantity, (id,q) => new {Id=id, Q= q.Sum() });
             var mostSold = soldCandies.FirstOrDefault(y => y.Q == soldCandies.Max(x => x.Q));
-            Console.WriteLine($"   A legtöbbet eladott cukor: {candies.Single(x => x.Id == mostSold.Id).Name} amiből {mostSold.Q} db kelt el");
+            Console.WriteLine($"   A legtöbbet eladott cukor: {candies.FirstOrDefault(x => x.Id == mostSold.Id).Name ?? "Nem található"} amiből {mostSold.Q} db kelt el");
         }
         public void NotSoldCandies(List<Sale> sales, List<Candy> candies)
         {
@@ -18,12 +18,9 @@ namespace gyak.Services
                 Console.WriteLine("Minden cukorból adtunk el!");
             else
             {
-                Console.WriteLine("Nem eladott cukrok: ");
-                foreach (var item in candies)
-                {
-                    if (!soldCandies.Contains(item.Id))
-                        Console.WriteLine($" {item.Name}");
-                }
+                Console.Write("Nem eladott cukrok: ");
+                candies.ForEach(c => { Console.Write(!soldCandies.Contains(c.Id) ? c.Name + " " : ""); });
+                Console.WriteLine("");
             }
         }
         public void AllIncome(List<Sale> sales) => Console.WriteLine($"Összes bevétel: {sales.Sum(x => x.Sum)}");
