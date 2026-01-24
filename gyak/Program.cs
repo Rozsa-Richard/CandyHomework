@@ -76,6 +76,7 @@ while (true)
             case Menu.Statistic:
                 statService.MostSoldCandy(sales, candies);
                 statService.NotSoldCandies(sales, candies);
+                statService.AllIncome(sales);
                 break;
             default:
                 Console.WriteLine("Nincs ilyen lehetőség, próbáld újra!");
